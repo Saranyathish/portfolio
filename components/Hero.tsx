@@ -6,37 +6,34 @@ const Hero: React.FC = () => {
   const [text, setText] = useState('');
   const [roleIndex, setRoleIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [delta, setDelta] = useState(100);
-  const period = 2000;
-
+  
+  // This effect handles the typing animation loop
   useEffect(() => {
-    let ticker = setInterval(() => {
-      tick();
-    }, delta);
+    const currentRole = RESUME_DATA.roles[roleIndex % RESUME_DATA.roles.length];
+    
+    // Determine speed: Typing is normal (150ms), Deleting is fast (50ms)
+    const typeSpeed = isDeleting ? 50 : 150;
 
-    return () => clearInterval(ticker);
-  }, [text, isDeleting]);
+    const timer = setTimeout(() => {
+      if (!isDeleting && text === currentRole) {
+        // Finished typing the word. Wait 2 seconds, then start deleting.
+        setTimeout(() => setIsDeleting(true), 2000);
+      } else if (isDeleting && text === '') {
+        // Finished deleting. Move to the next word.
+        setIsDeleting(false);
+        setRoleIndex((prev) => prev + 1);
+      } else {
+        // Continue typing or deleting characters
+        setText(prev => 
+          isDeleting 
+            ? currentRole.substring(0, prev.length - 1) 
+            : currentRole.substring(0, prev.length + 1)
+        );
+      }
+    }, typeSpeed);
 
-  const tick = () => {
-    let i = roleIndex % RESUME_DATA.roles.length;
-    let fullText = RESUME_DATA.roles[i];
-    let updatedText = isDeleting ? fullText.substring(0, text.length - 1) : fullText.substring(0, text.length + 1);
-
-    setText(updatedText);
-
-    if (isDeleting) {
-      setDelta(prev => prev / 2);
-    }
-
-    if (!isDeleting && updatedText === fullText) {
-      setIsDeleting(true);
-      setDelta(period);
-    } else if (isDeleting && updatedText === '') {
-      setIsDeleting(false);
-      setRoleIndex(prev => prev + 1);
-      setDelta(100);
-    }
-  };
+    return () => clearTimeout(timer);
+  }, [text, isDeleting, roleIndex]);
 
   const handleScrollDown = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
@@ -74,7 +71,10 @@ const Hero: React.FC = () => {
             
             <h2 className="text-xl md:text-2xl text-gray-400 mb-8 font-light h-8 flex items-center justify-center lg:justify-start gap-2">
               <span>I am a</span>
-              <span className="font-medium text-white typewriter-cursor">{text}</span>
+              {/* Typewriter text with blinking cursor */}
+              <span className="font-medium text-white border-r-2 border-primary pr-1 animate-pulse">
+                {text}
+              </span>
             </h2>
             
             <p className="text-gray-400 text-lg mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
@@ -91,10 +91,10 @@ const Hero: React.FC = () => {
               </button>
               
               <div className="flex items-center justify-center gap-4 px-6">
-                <a href={RESUME_DATA.contact.linkedin} className="p-3 rounded-full bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-primary hover:border-primary transition-all duration-300">
+                <a href={RESUME_DATA.contact.linkedin} target="_blank" rel="noopener noreferrer" className="p-3 rounded-full bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-primary hover:border-primary transition-all duration-300">
                   <Linkedin className="w-5 h-5" />
                 </a>
-                <a href={RESUME_DATA.contact.github} className="p-3 rounded-full bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-primary hover:border-primary transition-all duration-300">
+                <a href={RESUME_DATA.contact.github} target="_blank" rel="noopener noreferrer" className="p-3 rounded-full bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-primary hover:border-primary transition-all duration-300">
                   <Github className="w-5 h-5" />
                 </a>
                 <a href={`mailto:${RESUME_DATA.contact.email}`} className="p-3 rounded-full bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-primary hover:border-primary transition-all duration-300">
